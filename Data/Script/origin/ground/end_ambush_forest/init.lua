@@ -69,6 +69,8 @@ function end_ambush_forest.PreBattle(shortened)
   GAME:FadeIn(20)
   GROUND:MoveToPosition(player, 196, 240, false, 2)
   
+  local game_complete = SV.guildmaster_summit.GameComplete
+  
   if shortened == false then
     
     --Greetings, {0}.  My name is Honchkrow.
@@ -236,7 +238,7 @@ function end_ambush_forest.PreBattle(shortened)
     --All your Money
     --All your Items
     --And all your hopes of adventuring ever again!
-    
+	
     local outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_FOREST"):ToLocal() .. "[color]"
     
     UI:SetSpeaker(enemy)
@@ -244,67 +246,78 @@ function end_ambush_forest.PreBattle(shortened)
     
     GAME:WaitFrames(30)
     
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_002'], enemy:GetDisplayName(), outlaw_team_name))
-    
-    SOUND:PlayBGM("Threat.ogg", true)
-    --murkrows walk down
-    
-    local coro1 = TASK:BranchCoroutine(function() GROUND:MoveToPosition(crony1, 172, 196, false, 2) end)
-    local coro2 = TASK:BranchCoroutine(function() GROUND:MoveToPosition(crony2, 220, 196, false, 2) end)
-    -- wait to join coroutines before giving control back to the player
-    TASK:JoinCoroutines({coro1, coro2})
-    
-    GAME:WaitFrames(30)
-    
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_003']))
-    
-    --wing flap
-    SOUND:PlayBattleSE("EVT_Chatot_Flutter")
-    GROUND:CharSetAnim(crony1, "Attack", false)
-    GAME:WaitFrames(30)
-    UI:SetSpeaker(crony1)
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_004']))
-    
-    --wing flap
-    SOUND:PlayBattleSE("EVT_Chatot_Flutter")
-    GROUND:CharSetAnim(crony2, "Attack", false)
-    GAME:WaitFrames(30)
-    UI:SetSpeakerReverse(true)
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_005']))
-    
-    GAME:WaitFrames(30)
-    
-    UI:SetSpeaker(enemy)
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_006'], GAME:GetTeamName()))
-    
+	
+	UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_002'], enemy:GetDisplayName(), outlaw_team_name))
+		
+	if game_complete == true then
+	
+		SOUND:PlayBGM("Threat.ogg", true)
+		GAME:WaitFrames(30)
     --also, if the player has already reached the summit, give a reaction
-    
-    --wait, that mark on your badge...
-    --the summit, was it already conquered!?
-    --...no, it can't be true.
-    --it must not be true.
-    --You are but charlatans!
-    --(tresspassers!)
-    --(outlaws!)
-    --I will destroy you in battle, and claim my right as the true owner of Guildmaster Island!
-  
+		UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_008']))
+    --Wait, that mark on your badge...
+    --The summit, was it already conquered!?
+		GAME:WaitFrames(60)
+	
+		UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_009']))
+    --...no, it cannot be.
+	--I don't know how you scratched that onto your badge, but you will not leave this grove unpunished for such a sacrilege!
+	else
+	
+		SOUND:PlayBGM("Threat.ogg", true)
+	end
+		
+	--murkrows walk down
+	
+	local coro1 = TASK:BranchCoroutine(function() GROUND:MoveToPosition(crony1, 172, 196, false, 2) end)
+	local coro2 = TASK:BranchCoroutine(function() GROUND:MoveToPosition(crony2, 220, 196, false, 2) end)
+	-- wait to join coroutines before giving control back to the player
+	TASK:JoinCoroutines({coro1, coro2})
+		
+	if game_complete == false then
+		GAME:WaitFrames(30)
+		
+		UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_003']))
+	
+	end
+	
+
+	
+	--wing flap
+	SOUND:PlayBattleSE("EVT_Chatot_Flutter")
+	GROUND:CharSetAnim(crony1, "Attack", false)
+	GAME:WaitFrames(30)
+	UI:SetSpeaker(crony1)
+	UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_004']))
+	
+	--wing flap
+	SOUND:PlayBattleSE("EVT_Chatot_Flutter")
+	GROUND:CharSetAnim(crony2, "Attack", false)
+	GAME:WaitFrames(30)
+	UI:SetSpeakerReverse(true)
+	UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_005']))
+	
+	GAME:WaitFrames(30)
+	
+	if game_complete == true then
+		UI:SetSpeaker(enemy)
+		UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_010'], GAME:GetTeamName()))
+	else
+		UI:SetSpeaker(enemy)
+		UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_006'], GAME:GetTeamName()))
+	end
   else
-    SOUND:PlayBGM("Threat.ogg", true)
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Short']))
-    --rush in
-    --(tresspassers!)
-    --(outlaws!)
-    --I will destroy you in battle, and claim my right as the true owner of Guildmaster Island!
-    --music
-    --action
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Short_001']))
     
-    ---
-    
-    --(tresspassers!)
-    --(outlaws!)
-    --How disrespectful for them to resort to this.
-    --You've made a mistake in taking up that little cargo group's offer...
-    --So allow me to give you a better one...[pause=60]\nan offer you can't refuse!
+	UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Short_002'], GAME:GetTeamName()))
+	
+	SOUND:PlayBGM("", true)
+	--murkrows walk down
+	
+	local coro1 = TASK:BranchCoroutine(function() GROUND:MoveToPosition(crony1, 172, 196, false, 2) end)
+	local coro2 = TASK:BranchCoroutine(function() GROUND:MoveToPosition(crony2, 220, 196, false, 2) end)
+	-- wait to join coroutines before giving control back to the player
+	TASK:JoinCoroutines({coro1, coro2})
   end
   
   
@@ -313,7 +326,11 @@ function end_ambush_forest.PreBattle(shortened)
   
   GAME:WaitFrames(30)
   
-  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_007']))
+  if game_complete == true and not shortened then
+	UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_011']))
+  else
+	UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_007']))
+  end
   
   GAME:WaitFrames(30)
   
@@ -348,18 +365,43 @@ function end_ambush_forest.PostBattle()
   UI:SetSpeaker(enemy)
   UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Ending_Cutscene_Line_001']))
   
+  GAME:WaitFrames(30)
+  
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Ending_Cutscene_Line_002']))
+  
+  GAME:WaitFrames(60)
+  
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Ending_Cutscene_Line_003']))
+  
+  GAME:WaitFrames(60)
+  
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Ending_Cutscene_Line_004'], GAME:GetTeamName()))
+  
+  GAME:WaitFrames(60)
+  
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Ending_Cutscene_Line_005']))
+  
   --what have I ever done to make you treat me so disrespectfully?
   
-  
-  
+  --We command it all! And soon all who live on it will know this truth!
+  -- What an unfortunate state of affairs this is...
   --Mark my words, 
   --I hoped we could come and reason together
   --and as a reasonable man I'm willing to do whatever's necessary
   
   
+  --Hrgh...
   --How did things ever get so far?
+  --Clanmates, we're retreating.
+  --Clear out all routes until further notice.  Our next mountain raid will have to wait.
+  --And {0}...
+  --This, I do not forgive.
+  --Mark my words, you will learn to fear us,[pause=30] as the true Guildmasters.
+  
+  
   --Very well, you've made your terms clear.
   --We'll clear out from the routes, but mark my words we'll be back.
+  --What an unfortunate state of affairs this is...
   
   
   --Enough, you've made your terms clear.

@@ -259,7 +259,7 @@ function canyon_camp.SetupNpcs()
 
     local questname = "OutlawForest2"
     local quest = SV.missions.Missions[questname]
-    if quest == nil or quest.Complete == COMMON.MISSION_INCOMPLETE then
+  if quest == nil or quest.Complete == COMMON.MISSION_INCOMPLETE then
       local carry = CH('NPC_Carry')
       local deliver = CH('NPC_Deliver')
       local storehouse = CH('NPC_Storehouse')
@@ -268,6 +268,10 @@ function canyon_camp.SetupNpcs()
       local animId = RogueEssence.Content.GraphicsManager.GetAnimIndex("Pain")
       GROUND:CharSetAction(carry, RogueEssence.Ground.FrameGroundAction(carry.Position, carry.Direction, animId, 10))
     end
+  elseif SV.supply_corps.Status <= 7 then
+    GROUND:Unhide("NPC_Storehouse")
+    GROUND:Unhide("NPC_Carry")
+    GROUND:Unhide("NPC_Deliver")
   elseif SV.supply_corps.Status <= 9 then
     GROUND:Unhide("NPC_Storehouse")
     GROUND:Unhide("NPC_Carry")
@@ -1377,7 +1381,7 @@ end
 function canyon_camp.East_Exit_Touch(obj, activator)
   DEBUG.EnableDbgCoro() --Enable debugging this coroutine
   
-  COMMON.ShowDestinationMenu(base_camp.junction.east.dungeons,base_camp.junction.east.groundmaps)
+  COMMON.ShowDestinationMenu(canyon_camp.junction.east.dungeons,canyon_camp.junction.east.groundmaps)
 end
 
 function canyon_camp.West_Exit_Touch(obj, activator)

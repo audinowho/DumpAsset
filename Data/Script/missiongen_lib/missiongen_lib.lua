@@ -75,13 +75,15 @@ globals.ctypes.SleepAttack = luanet.import_type('PMDC.Dungeon.SleepAttack')
 ---Hardcoded properties: item1, item2, exclusive, element, display_key_pointer
 ---@type table<string,{[1]:boolean,[2]:boolean,[3]:boolean,[4]:boolean,[5]:string}>
 globals.reward_types = {}
-globals.reward_types.item =       {true,  false, false, false, "REWARD_SINGLE"}
-globals.reward_types.money =      {false, false, false, false, "REWARD_SINGLE"}
-globals.reward_types.item_item =  {true,  true,  false, false, "REWARD_DOUBLE_UNK"}
-globals.reward_types.money_item = {false, true,  false, false, "REWARD_DOUBLE"}
-globals.reward_types.client =     {false, false, false, false, "REWARD_UNKNOWN"}
-globals.reward_types.exclusive =  {true,  false, true,  false, "REWARD_UNKNOWN"}
-globals.reward_types.element =    {true, false, false, true,  "REWARD_UNKNOWN"}
+globals.reward_types.item =           {true,  false, false, false, "REWARD_SINGLE"}
+globals.reward_types.money =          {false, false, false, false, "REWARD_SINGLE"}
+globals.reward_types.item_item =      {true,  true,  false, false, "REWARD_DOUBLE"}
+globals.reward_types.money_item =     {false, true,  false, false, "REWARD_DOUBLE"}
+globals.reward_types.item_item_unk =  {true,  true,  false, false, "REWARD_DOUBLE_UNK"}
+globals.reward_types.money_item_unk = {false, true,  false, false, "REWARD_DOUBLE_UNK"}
+globals.reward_types.client =         {false, false, false, false, "REWARD_UNKNOWN"}
+globals.reward_types.exclusive =      {true,  false, true,  false, "REWARD_UNKNOWN"}
+globals.reward_types.element =        {true,  false, false, true,  "REWARD_UNKNOWN"}
 --- Supported job types data
 ---@type table<string,table<jobFlag,boolean>>
 globals.job_types = {}
@@ -157,6 +159,7 @@ globals.keys.JOB_REWARD = "MENU_JOB_REWARD" --Displays the Reward label text
 globals.keys.EXTRA_REWARD = "EXTRA_REWARD_AMOUNT" --Displays the Extra Reward. {0} = Amount
 globals.keys.REWARD_SINGLE = "MENU_JOB_REWARD_SINGLE" --Reward string for a job with 1 reward. {0} = Reward1
 globals.keys.REWARD_DOUBLE = "MENU_JOB_REWARD_DOUBLE" --Reward string for a job with 2 rewards. {0} = Reward1, {1} = Reward2
+globals.keys.REWARD_DOUBLE_UNK = "MENU_JOB_REWARD_DOUBLE_UNK" --Reward string for a job with 2 rewards where the second one is hidden. {0} = Reward1
 globals.keys.REWARD_UNKNOWN = "MENU_JOB_REWARD_UNKNOWN" --Reward string for special rewards. Meant to be hidden. {0} = Reward1
 globals.keys.BUTTON_TAKE = "MENU_JOB_TAKE" --Label for the button used to take jobs or to activate them
 globals.keys.BUTTON_DELETE = "MENU_JOB_DELETE" --Label for the button used to delete taken jobs

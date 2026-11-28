@@ -10,7 +10,7 @@
 
 --- @alias jobType "RESCUE_SELF"|"RESCUE_FRIEND"|"ESCORT"|"EXPLORATION"|"DELIVERY"|"LOST_ITEM"|"OUTLAW"|"OUTLAW_ITEM"|"OUTLAW_ITEM_UNK"|"OUTLAW_MONSTER_HOUSE"|"OUTLAW_FLEE"
 --- @alias jobFlag "req_target"|"req_target_item"|"has_guest"|"target_outlaw"|"law_enforcement"|"can_hide_floor"|"boss"
---- @alias rewardType "money"|"item"|"money_item"|"item_item"|"client"|"exclusive"|"element"
+--- @alias rewardType "money"|"item"|"money_item"|"item_item"|"money_item_unk"|"item_item_unk"|"client"|"exclusive"|"element"
 --- @alias emotionType "Normal"|"Happy"|"Pain"|"Angry"|"Worried"|"Sad"|"Crying"|"Shouting"|"Teary-Eyed"|"Determined"|"Joyous"|"Inspired"|"Surprised"|"Dizzy"|"Special0"|"Special1"|"Sigh"|"Stunned"|"Special2"|"Special3"
 --- @alias eventId "JobTake"|"JobActivate"|"JobDeactivate"|"DungeonStart"|"DungeonEnd"|"FloorStart"|"JobComplete"|"JobFail"|"BeforeReward"|"AfterReward"
 --- @alias AgentIDTable {Species:string, Form:integer|nil, Skin:string|nil, Gender:integer, Weight:integer|nil, Unique:boolean|nil}

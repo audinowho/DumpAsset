@@ -111,6 +111,8 @@ function checker.check(library)
     ---@type table<string, boolean>
     values.job_types = {}
     ---@type table<string, boolean>
+    values.job_flags = {}
+    ---@type table<string, boolean>
     values.reward_pools = {}
     ---@type table<string, {pokemon:boolean, enforcer_chance:boolean, special_data:table<string, boolean>}>
     values.data_tiers = {}
@@ -296,6 +298,9 @@ function checker.check(library)
                     end
                 end
                 values.job_types[id] = true
+                for flag, state in pairs(library.globals.job_types[id]) do
+                    if state then values.job_flags[flag] = true end
+                end
             else
                 LogWarn("Invalid job id \"" .. tostring(id) .. "\" found inside \"job_types\".")
             end
@@ -419,6 +424,35 @@ function checker.check(library)
                     else
                         LogError("\"reward_types[" ..
                         tostring(i) .. "].weight\" is not number or nil. This may cause the library to fail.")
+                    end
+                end
+                if tbl.job_type then
+                    if type(tbl.job_type) == "string" then
+                        if not values.job_types[tbl.job_type]  then
+                            LogWarn("Unused job id \"" ..
+                            tostring(tbl.job_type) .. "\" found inside \"reward_types[" .. tostring(i) .. "]\"")
+                        end
+                    else
+                        LogError("\"reward_types[" ..
+                        tostring(i) .. "].job_type\" is not string or nil. This may cause the library to fail.")
+                    end
+                end
+                if tbl.req_flag then
+                    if type(tbl.req_flag) == "table" then
+                        for _, flag in ipairs(tbl.req_flag) do
+                            if not values.job_flags[flag]  then
+                                LogWarn("Unused or invalid job flag \"" ..
+                                tostring(flag) .. "\" found inside \"reward_types[" .. tostring(i) .. "]\"")
+                            end
+                        end
+                    elseif type(tbl.req_flag) == "string" then
+                        if not values.job_flags[tbl.req_flag]  then
+                            LogWarn("Unused or invalid job flag \"" ..
+                            tostring(tbl.job_flags) .. "\" found inside \"reward_types[" .. tostring(i) .. "]\"")
+                        end
+                    else
+                        LogError("\"reward_types[" ..
+                        tostring(i) .. "].job_type\" is not table, string, or nil. This may cause the library to fail.")
                     end
                 end
             else
@@ -566,6 +600,33 @@ function checker.check(library)
         end
     end
 
+    if not settings.element_items then
+        LogError("\"element_items\" is nil. This will cause the library to fail.")
+    elseif type(settings.element_items) == "table" then
+        for element, list in ipairs(settings.element_items) do
+            if type(element) ~= "string" or not _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Element]:ContainsKey(element) then
+                LogWarn("Invalid element id \"" .. tostring(element) .. "\" found inside \"element_items\".")
+            else
+                for i, item in ipairs(list) do
+                    if type(item) == "string" then
+                        if not _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Item]:ContainsKey(item) then
+                            LogError("Entry id \"" ..
+                            tostring(item) ..
+                            "\" in \"element_items[" ..
+                            tostring(element) ..
+                            "][" ..
+                            tostring(i) .. "]\" does not correspond to an item. This may cause the library to fail.")
+                        end
+                    else
+                        LogError("\"element_items[" .. tostring(element) .. "][" .. tostring(i) .. "]\" is not a string. This will cause the library to fail.")
+                    end
+                end
+            end
+        end
+    else
+        LogError("\"element_items\" is not a table. This will cause the library to fail.")
+    end
+
     if not settings.target_items then
         LogError("\"target_items\" is nil. This will cause the library to fail.")
     elseif type(settings.target_items) == "table" then
@@ -574,23 +635,27 @@ function checker.check(library)
                 if settings.target_items[job] then
                     if type(settings.target_items[job]) == "table" then
                         for i, item in ipairs(settings.target_items[job]) do
-                            if _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Item]:ContainsKey(item) then
-                                local item_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Item]:Get(
-                                item)
-                                if item_summary.MaxStack > 1 then
-                                    LogWarn("Item \"" ..
+                            if type(item) == "string" then
+                                if _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Item]:ContainsKey(item) then
+                                    local item_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Item]:Get(
+                                    item)
+                                    if item_summary.MaxStack > 1 then
+                                        LogWarn("Item \"" ..
+                                        tostring(item) ..
+                                        "\" in \"target_items[" ..
+                                        tostring(job) ..
+                                        "][" .. tostring(i) .. "]\" is stackable. This may lead to unintended results.")
+                                    end
+                                else
+                                    LogError("Entry id \"" ..
                                     tostring(item) ..
                                     "\" in \"target_items[" ..
                                     tostring(job) ..
-                                    "][" .. tostring(i) .. "]\" is stackable. This may lead to unintended results.")
+                                    "][" ..
+                                    tostring(i) .. "]\" does not correspond to an item. This may cause the library to fail.")
                                 end
                             else
-                                LogError("Entry id \"" ..
-                                tostring(item) ..
-                                "\" in \"target_items[" ..
-                                tostring(job) ..
-                                "][" ..
-                                tostring(i) .. "]\" does not correspond to an item. This may cause the library to fail.")
+                                LogError("\"target_items[" .. tostring(job) .. "][" .. tostring(i) .. "]\" is not a string. This will cause the library to fail.")
                             end
                         end
                     else

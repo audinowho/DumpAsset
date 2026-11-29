@@ -1599,14 +1599,12 @@ function checker.check(library)
         for i, elem in ipairs(settings.fleeing_outlaw_restrictions) do
             if type(elem) == "string" then
                 if not _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Element]:ContainsKey(elem) then
-                    LogError("\"" ..
-                    tostring(settings.fleeing_outlaw_restrictions) ..
-                    "[" .. tostring(i) .. "]\" is not a valid element id and will therefore be ignored.")
+                    LogError("\"fleeing_outlaw_restrictions[" ..
+                    tostring(i) .. "]\" is not a valid element id and will therefore be ignored.")
                 end
             else
-                LogError("\"" ..
-                tostring(settings.fleeing_outlaw_restrictions) ..
-                "[" .. tostring(i) .. "]\" is not a string. This will cause the library to fail.")
+                LogError("fleeing_outlaw_restrictions[" .. tostring(i) ..
+                "]\" is not a string. This will cause the library to fail.")
             end
         end
     else

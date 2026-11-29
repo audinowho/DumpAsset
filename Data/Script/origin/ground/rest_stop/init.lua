@@ -46,6 +46,10 @@ function rest_stop.Enter(map)
     Map  = 6, Entry  = 1
   }
   
+  if SV.supply_corps.Status <= 13 then
+    GROUND:Hide("Tent_1")
+  end
+  
   --when arriving the first time, play this cutscene
   if SV.rest_stop.BossPhase == 0 then
     rest_stop.BeginExposition(false)
@@ -163,6 +167,13 @@ function rest_stop.SetupNpcs()
 	conjurer.Data = conjurerData
   end
   
+  if SV.supply_corps.Status >= 15 then
+	local carry = CH('NPC_Carry')
+	local carryData = RogueEssence.Dungeon.CharData()
+	carryData.BaseForm = RogueEssence.Dungeon.MonsterID("machoke", 1, "normal", Gender.Male)
+	carry.Data = carryData
+  end
+  
   if SV.supply_corps.Status < 10 then
     --pass
   elseif SV.supply_corps.Status <= 11 then
@@ -171,6 +182,12 @@ function rest_stop.SetupNpcs()
     GROUND:Unhide("NPC_Storehouse")
     GROUND:Unhide("NPC_Carry")
     GROUND:Unhide("NPC_Deliver")
+	if SV.supply_corps.Status <= 13 or SV.supply_corps.Status == 15 then
+	  local carry = CH('NPC_Carry')
+	  local deliver = CH('NPC_Deliver')
+	  GROUND:TeleportTo(carry, 304, 248, Direction.UpRight)
+	  GROUND:TeleportTo(deliver, 320, 264, Direction.UpRight)
+	end
   elseif SV.supply_corps.Status >= 20 then
     --cycle appearances
 	if SV.supply_corps.ManagerCycle == 0 or SV.supply_corps.ManagerCycle == 6 then
@@ -500,6 +517,81 @@ function rest_stop.NPC_Conjurer_Action(chara, activator)
   end
 end
 
+function rest_stop.Supply_Start(questname)
+
+  local player = CH('PLAYER')
+  local carry = CH('NPC_Carry')
+  local deliver = CH('NPC_Deliver')
+  local storehouse = CH('NPC_Storehouse')
+  
+  local zone_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Zone]:Get("copper_quarry")
+  
+  local outlaw_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Monster]:Get("weavile")
+  local other_outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_FOREST"):ToLocal() .. "[color]"
+  local outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_MOUNTAIN"):ToLocal() .. "[color]"
+  
+  --Another robbery!?[br]Did the Forest Clan return?
+  --
+  --They did this to send a message.[br]Said if we went any further through these caves, there would be bad news for us.
+  --No.[pause=0] We're not backing down.[br] The explorers need their camps![pause=0] I'm putting the word out for this criminal!
+  
+  --I've got a bounty to take down that Weavile in {0}!
+  
+  UI:SetSpeaker(storehouse)
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_001'], other_outlaw_team_name))
+  
+  UI:SetSpeaker(deliver)
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_002'], outlaw_summary:GetColoredName(), outlaw_team_name))
+  
+  UI:SetSpeaker(carry)
+  UI:SetSpeakerEmotion("Worried")
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_003']))
+  
+  UI:SetSpeaker(storehouse)
+  GROUND:CharSetEmote(storehouse, "angry", 4)
+  UI:SetSpeakerEmotion("Angry")
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_004']))
+  
+  
+  --add the quest
+  COMMON.CreateMission(questname,
+{ Complete = COMMON.MISSION_INCOMPLETE, Type = COMMON.SIDEQUEST_TYPE_OUTLAW,
+  DestZone = "copper_quarry", DestSegment = 0, DestFloor = 4,
+  FloorUnknown = true,
+  ClientSpecies = storehouse.CurrentForm,
+  TargetSpecies = RogueEssence.Dungeon.MonsterID("weavile", 0, "normal", Gender.Female) }
+  )
+  
+end
+
+function rest_stop.Supply_Complete(questname)
+  local player = CH('PLAYER')
+  local carry = CH('NPC_Carry')
+  local deliver = CH('NPC_Deliver')
+  local storehouse = CH('NPC_Storehouse')
+  
+  GROUND:CharTurnToChar(storehouse,CH('PLAYER'))
+  UI:SetSpeaker(storehouse)
+  --
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_001'], GAME:GetTeamName()))
+  --give reward
+  local receive_item = RogueEssence.Dungeon.InvItem("berry_liechi")
+  COMMON.GiftItem(player, receive_item)
+  receive_item = RogueEssence.Dungeon.InvItem("berry_ganlon")
+  COMMON.GiftItem(player, receive_item)
+  receive_item = RogueEssence.Dungeon.InvItem("berry_petaya")
+  COMMON.GiftItem(player, receive_item)
+  receive_item = RogueEssence.Dungeon.InvItem("berry_apicot")
+  COMMON.GiftItem(player, receive_item)
+  receive_item = RogueEssence.Dungeon.InvItem("berry_salac")
+  COMMON.GiftItem(player, receive_item)
+  receive_item = RogueEssence.Dungeon.InvItem("berry_starf")
+  COMMON.GiftItem(player, receive_item)
+  --complete mission and move to done
+  COMMON.CompleteMission(questname)
+  SV.supply_corps.Status = 13
+end
+
 function rest_stop.NPC_Storehouse_Action(chara, activator)
   DEBUG.EnableDbgCoro() --Enable debugging this coroutine
   
@@ -508,78 +600,65 @@ function rest_stop.NPC_Storehouse_Action(chara, activator)
   
   if SV.supply_corps.Status <= 10 then
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_001']))
-    SV.supply_corps.Status = 11
   elseif SV.supply_corps.Status == 11 then
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_001']))
   elseif SV.supply_corps.Status == 12 then
     local questname = "OutlawMountain1"
     local quest = SV.missions.Missions[questname]
     if quest == nil then
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_002']))
-	  --add the quest
-	  COMMON.CreateMission(questname,
-	{ Complete = COMMON.MISSION_INCOMPLETE, Type = COMMON.SIDEQUEST_TYPE_OUTLAW,
-      DestZone = "copper_quarry", DestSegment = 0, DestFloor = 4,
-      FloorUnknown = true,
-      ClientSpecies = chara.CurrentForm,
-      TargetSpecies = RogueEssence.Dungeon.MonsterID("weavile", 0, "normal", Gender.Female) }
-	  )
+      rest_stop.Supply_Start(questname)
     elseif quest.Complete == COMMON.MISSION_INCOMPLETE then
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_003']))
+	  GROUND:CharTurnToChar(chara,CH('PLAYER'))
+	  local zone_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Zone]:Get("copper_quarry")
+	  
+	  local outlaw_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Monster]:Get("weavile")
+	
+      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_002'], outlaw_summary:GetColoredName(), zone_summary:GetColoredName()))
     else
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_004']))
-      --give reward
-      local receive_item = RogueEssence.Dungeon.InvItem("berry_liechi")
-      COMMON.GiftItem(player, receive_item)
-      receive_item = RogueEssence.Dungeon.InvItem("berry_ganlon")
-      COMMON.GiftItem(player, receive_item)
-      receive_item = RogueEssence.Dungeon.InvItem("berry_petaya")
-      COMMON.GiftItem(player, receive_item)
-      receive_item = RogueEssence.Dungeon.InvItem("berry_apicot")
-      COMMON.GiftItem(player, receive_item)
-      receive_item = RogueEssence.Dungeon.InvItem("berry_salac")
-      COMMON.GiftItem(player, receive_item)
-      receive_item = RogueEssence.Dungeon.InvItem("berry_starf")
-      COMMON.GiftItem(player, receive_item)
-      --complete mission and move to done
-	  COMMON.CompleteMission(questname)
-      SV.supply_corps.Status = 13
+	  rest_stop.Supply_Complete(questname)
     end
   elseif SV.supply_corps.Status == 13 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_005']))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_003']))
   elseif SV.supply_corps.Status == 14 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_006']))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_004']))
   elseif SV.supply_corps.Status == 15 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_007']))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_005']))
   elseif SV.supply_corps.Status == 20 then
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Line_Route']))
   end
 end
 
+
+
 function rest_stop.NPC_Carry_Action(chara, activator)
   DEBUG.EnableDbgCoro() --Enable debugging this coroutine
   
-  GROUND:CharTurnToChar(chara,CH('PLAYER'))
   UI:SetSpeaker(chara)
   
   if SV.supply_corps.Status == 12 then
     local questname = "OutlawMountain1"
     local quest = SV.missions.Missions[questname]
     if quest == nil then
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_001']))
+      rest_stop.Supply_Start(questname)
     elseif quest.Complete == COMMON.MISSION_INCOMPLETE then
+	  GROUND:CharTurnToChar(chara,CH('PLAYER'))
       UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_002']))
     else
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_003']))
+      rest_stop.Supply_Complete(questname)
     end
   elseif SV.supply_corps.Status == 13 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_004']))
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
+	local outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_MOUNTAIN"):ToLocal() .. "[color]"
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_003'], outlaw_team_name))
   elseif SV.supply_corps.Status == 14 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_005']))
-    SV.supply_corps.Status = 15
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_004']))
   elseif SV.supply_corps.Status == 15 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_006']))
+	local zone_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Zone]:Get("snowbound_path")
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_005'], zone_summary:GetColoredName()))
   elseif SV.supply_corps.Status == 20 then
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_Route']))
   end
   
@@ -588,27 +667,31 @@ end
 function rest_stop.NPC_Deliver_Action(chara, activator)
   DEBUG.EnableDbgCoro() --Enable debugging this coroutine
   
-  GROUND:CharTurnToChar(chara,CH('PLAYER'))
   UI:SetSpeaker(chara)
   
   if SV.supply_corps.Status == 12 then
     local questname = "OutlawMountain1"
     local quest = SV.missions.Missions[questname]
     if quest == nil then
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_001']))
+      rest_stop.Supply_Start(questname)
     elseif quest.Complete == COMMON.MISSION_INCOMPLETE then
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_002']))
+	  GROUND:CharTurnToChar(chara,CH('PLAYER'))
+	  local outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_MOUNTAIN"):ToLocal() .. "[color]"
+      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_001'], outlaw_team_name))
     else
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_003']))
+      rest_stop.Supply_Complete(questname)
     end
   elseif SV.supply_corps.Status == 13 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_004']))
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_002']))
   elseif SV.supply_corps.Status == 14 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_005']))
-    SV.supply_corps.Status = 15
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_003']))
   elseif SV.supply_corps.Status == 15 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_006']))
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_004']))
   elseif SV.supply_corps.Status == 20 then
+    GROUND:CharTurnToChar(chara,CH('PLAYER'))
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_Route']))
   end
 end

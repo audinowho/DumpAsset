@@ -248,6 +248,14 @@ function canyon_camp.SetupNpcs()
     conjurer.Data = conjurerData
   end
   
+  
+  if SV.supply_corps.Status >= 15 then
+	local carry = CH('NPC_Carry')
+	local carryData = RogueEssence.Dungeon.CharData()
+	carryData.BaseForm = RogueEssence.Dungeon.MonsterID("machoke", 1, "normal", Gender.Male)
+	carry.Data = carryData
+  end
+  
   if SV.supply_corps.Status < 4 then
     --pass
   elseif SV.supply_corps.Status <= 5 then
@@ -272,7 +280,7 @@ function canyon_camp.SetupNpcs()
     GROUND:Unhide("NPC_Storehouse")
     GROUND:Unhide("NPC_Carry")
     GROUND:Unhide("NPC_Deliver")
-  elseif SV.supply_corps.Status <= 9 then
+  elseif SV.supply_corps.Status <= 8 then
     GROUND:Unhide("NPC_Storehouse")
     GROUND:Unhide("NPC_Carry")
     GROUND:Unhide("NPC_Deliver")
@@ -282,6 +290,10 @@ function canyon_camp.SetupNpcs()
     GROUND:TeleportTo(storehouse, 800, 356, Direction.Down)
     GROUND:TeleportTo(carry, 784, 368, Direction.Up)
     GROUND:TeleportTo(deliver, 816, 368, Direction.Up)
+  elseif SV.supply_corps.Status <= 9 then
+    GROUND:Unhide("NPC_Storehouse")
+    GROUND:Unhide("NPC_Carry")
+    GROUND:Unhide("NPC_Deliver")
   elseif SV.supply_corps.Status <= 11 then
     GROUND:Unhide("NPC_Carry")
     GROUND:Unhide("NPC_Deliver")
@@ -541,10 +553,9 @@ function canyon_camp.NPC_Carry_Action(chara, activator)
   elseif SV.supply_corps.Status == 9 then
     local outlaw_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Monster]:Get("honchkrow")
     GROUND:CharTurnToChar(chara,CH('PLAYER'))
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_005'], outlaw_summary:GetDisplayName()))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_005'], outlaw_summary:GetColoredName()))
   elseif SV.supply_corps.Status == 10 then
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_006']))
-    SV.supply_corps.Status = 11
   elseif SV.supply_corps.Status == 11 then
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_009']))
   elseif SV.supply_corps.Status == 20 then
@@ -596,7 +607,6 @@ function canyon_camp.NPC_Deliver_Action(chara, activator)
     end
   elseif SV.supply_corps.Status == 10 then
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_007']))
-    SV.supply_corps.Status = 11
   elseif SV.supply_corps.Status == 11 then
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_009']))
   elseif SV.supply_corps.Status == 20 then

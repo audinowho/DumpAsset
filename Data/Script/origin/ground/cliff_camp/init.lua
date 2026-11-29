@@ -196,6 +196,14 @@ function cliff_camp.SetupNpcs()
     conjurer.Data = conjurerData
   end
   
+  
+  if SV.supply_corps.Status >= 15 then
+	local carry = CH('NPC_Carry')
+	local carryData = RogueEssence.Dungeon.CharData()
+	carryData.BaseForm = RogueEssence.Dungeon.MonsterID("machoke", 1, "normal", Gender.Male)
+	carry.Data = carryData
+  end
+  
   if SV.supply_corps.Status <= 1 then
     GROUND:Unhide("NPC_Storehouse")
   elseif SV.supply_corps.Status <= 3 then

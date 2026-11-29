@@ -143,6 +143,14 @@ function forest_camp.SetupNpcs()
     -- TODO cycling
   end
 
+
+  if SV.supply_corps.Status >= 15 then
+	local carry = CH('NPC_Carry')
+	local carryData = RogueEssence.Dungeon.CharData()
+	carryData.BaseForm = RogueEssence.Dungeon.MonsterID("machoke", 1, "normal", Gender.Male)
+	carry.Data = carryData
+  end
+  
   if SV.supply_corps.Status == 0 then
     GROUND:Unhide("Snorlax")
     GROUND:Unhide("NPC_Carry")

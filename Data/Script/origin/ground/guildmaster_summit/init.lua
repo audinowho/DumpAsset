@@ -59,6 +59,13 @@ function guildmaster_summit.SetupNpcs()
     -- TODO cycling
   end
   
+  if SV.supply_corps.Status >= 15 then
+	local carry = CH('NPC_Carry')
+	local carryData = RogueEssence.Dungeon.CharData()
+	carryData.BaseForm = RogueEssence.Dungeon.MonsterID("machoke", 1, "normal", Gender.Male)
+	carry.Data = carryData
+  end
+  
   if SV.supply_corps.Status >= 20 then
 	if SV.supply_corps.ManagerCycle == 6 then
 	  GROUND:Unhide("NPC_Carry")

@@ -161,6 +161,14 @@ function base_camp_2.SetupNpcs()
     -- TODO cycling
   end
 
+
+  if SV.supply_corps.Status >= 15 then
+	local carry = CH('NPC_Carry')
+	local carryData = RogueEssence.Dungeon.CharData()
+	carryData.BaseForm = RogueEssence.Dungeon.MonsterID("machoke", 1, "normal", Gender.Male)
+	carry.Data = carryData
+  end
+  
   if SV.supply_corps.Status == 4 then
       GROUND:Unhide("NPC_Carry")
       GROUND:Unhide("NPC_Deliver")

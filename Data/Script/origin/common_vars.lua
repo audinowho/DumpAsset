@@ -354,10 +354,14 @@ function COMMON.UpdateDayEndVars()
     COMMON.UpdateCheckpointStatus(SV.supply_corps, 3)
   elseif SV.supply_corps.Status == 9 and SV.rest_stop.ExpositionComplete then
     SV.supply_corps.Status = 10
+  elseif SV.supply_corps.Status == 10 then
+    SV.supply_corps.Status = 11
   elseif SV.supply_corps.Status == 11 then
     SV.supply_corps.Status = 12
-  elseif SV.supply_corps.Status == 13 and SV.final_stop.ExpositionComplete then
+  elseif SV.supply_corps.Status == 13 then
     SV.supply_corps.Status = 14
+  elseif SV.supply_corps.Status == 14 and SV.final_stop.ExpositionComplete then
+    SV.supply_corps.Status = 15
   elseif SV.supply_corps.Status == 15 then
     SV.supply_corps.Status = 16
   elseif SV.supply_corps.Status == 17 then

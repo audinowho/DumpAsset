@@ -241,12 +241,12 @@ function end_ambush_forest.PreBattle(shortened)
 	
     local outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_FOREST"):ToLocal() .. "[color]"
     
-    UI:SetSpeaker(enemy)
+	UI:SetSpeaker(STRINGS:Format("\\uE040"), true, "", -1, "", RogueEssence.Data.Gender.Unknown)
     UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_001'], GAME:GetTeamName()))
     
     GAME:WaitFrames(30)
     
-	
+	UI:SetSpeaker(enemy)
 	UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Expo_Cutscene_Line_002'], enemy:GetDisplayName(), outlaw_team_name))
 		
 	if game_complete == true then

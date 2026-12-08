@@ -10,7 +10,7 @@
 
 --- @alias jobType "RESCUE_SELF"|"RESCUE_FRIEND"|"ESCORT"|"EXPLORATION"|"DELIVERY"|"LOST_ITEM"|"OUTLAW"|"OUTLAW_ITEM"|"OUTLAW_ITEM_UNK"|"OUTLAW_MONSTER_HOUSE"|"OUTLAW_FLEE"
 --- @alias jobFlag "req_target"|"req_target_item"|"has_guest"|"target_outlaw"|"law_enforcement"|"can_hide_floor"|"boss"
---- @alias rewardType "money"|"item"|"money_item"|"item_item"|"client"|"exclusive"|"element"
+--- @alias rewardType "money"|"item"|"money_item"|"item_item"|"money_item_unk"|"item_item_unk"|"client"|"exclusive"|"element"
 --- @alias emotionType "Normal"|"Happy"|"Pain"|"Angry"|"Worried"|"Sad"|"Crying"|"Shouting"|"Teary-Eyed"|"Determined"|"Joyous"|"Inspired"|"Surprised"|"Dizzy"|"Special0"|"Special1"|"Sigh"|"Stunned"|"Special2"|"Special3"
 --- @alias eventId "JobTake"|"JobActivate"|"JobDeactivate"|"DungeonStart"|"DungeonEnd"|"FloorStart"|"JobComplete"|"JobFail"|"BeforeReward"|"AfterReward"
 --- @alias AgentIDTable {Species:string, Form:integer|nil, Skin:string|nil, Gender:integer, Weight:integer|nil, Unique:boolean|nil}
@@ -312,13 +312,15 @@ local settings = {
     reward_types = {
         {id = "item", weight = 6},
         {id = "money", weight = 2},
-        {id = "item_item", weight = 3},  -- second item hidden
-        {id = "money_item", weight = 1}, -- item is hidden
+        {id = "item_item", weight = 1},  -- second item visible
+        {id = "item_item_unk", weight = 2},  -- second item hidden
+        {id = "money_item", weight = 1}, -- item is visible
+        {id = "money_item_unk", weight = 1}, -- item is hidden
         {id = "client", weight = 1, job_type = "RESCUE_SELF" },     -- appears as ???
         {id = "client", weight = 1, job_type = "RESCUE_FRIEND" },     -- appears as ???
         {id = "client", weight = 6, job_type = "ESCORT" },     -- appears as ???
-        {id = "client", weight = 4, job_type = "EXPLORATION" },     -- appears as ???
-        {id = "client", weight = 2, job_type = "DELIVERY" },     -- appears as ???
+        {id = "client", weight = 3, job_type = "EXPLORATION" },     -- appears as ???
+        {id = "client", weight = 4, job_type = "DELIVERY" },     -- appears as ???
         {id = "client", weight = 3, job_type = "LOST_ITEM" },     -- appears as ???
         {id = "exclusive", weight = 2, job_type = "OUTLAW"},   -- appears as ???
         {id = "exclusive", weight = 2, job_type = "OUTLAW_ITEM"},   -- appears as ???

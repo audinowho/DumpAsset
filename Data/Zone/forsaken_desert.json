@@ -1,16 +1,10 @@
 ﻿{
-"Version": "0.8.13.0",
+"Version": "0.8.14.0",
 "Object": {
 "$type": "RogueEssence.Data.ZoneData, RogueEssence",
 "Name": {
 "DefaultText": "Forsaken Desert",
-"LocalTexts": {
-"fr": "Désert Oublié",
-"de": "Verlassene Wüste",
-"es": "Desierto Abandonado",
-"it": "Deserto Abbandonato",
-"zh-hans": "落寂沙漠"
-}
+"LocalTexts": {}
 },
 "Released": true,
 "Comment": "",
@@ -9780,7 +9774,7 @@ false
 "Y": 0
 }
 },
-"Rate": 10
+"Rate": 8
 },
 {
 "Spawn": {
@@ -9795,7 +9789,7 @@ false
 "Y": 0
 }
 },
-"Rate": 10
+"Rate": 8
 },
 {
 "Spawn": {
@@ -9810,7 +9804,7 @@ false
 "Y": 0
 }
 },
-"Rate": 10
+"Rate": 8
 },
 {
 "Spawn": {
@@ -9856,6 +9850,36 @@ false
 }
 },
 "Rate": 3
+},
+{
+"Spawn": {
+"IsMoney": false,
+"Cursed": false,
+"Value": "evo_reaper_cloth",
+"HiddenValue": "",
+"Amount": 0,
+"Price": 0,
+"TileLoc": {
+"X": 0,
+"Y": 0
+}
+},
+"Rate": 3
+},
+{
+"Spawn": {
+"IsMoney": false,
+"Cursed": false,
+"Value": "loot_rotom_catalog",
+"HiddenValue": "",
+"Amount": 0,
+"Price": 0,
+"TileLoc": {
+"X": 0,
+"Y": 0
+}
+},
+"Rate": 3
 }
 ],
 "ItemThemes": [
@@ -9863,7 +9887,7 @@ false
 "Spawn": {
 "$type": "PMDC.LevelGen.ItemStateType, PMDC",
 "UseType": {
-"assembly": "PMDC, Version=0.8.12.0, Culture=neutral, PublicKeyToken=null",
+"assembly": "PMDC, Version=0.8.14.0, Culture=neutral, PublicKeyToken=null",
 "type": "PMDC.Dungeon.HeldState"
 },
 "UseMapItems": false,
@@ -9879,7 +9903,7 @@ false
 "Spawn": {
 "$type": "PMDC.LevelGen.ItemStateType, PMDC",
 "UseType": {
-"assembly": "PMDC, Version=0.8.12.0, Culture=neutral, PublicKeyToken=null",
+"assembly": "PMDC, Version=0.8.14.0, Culture=neutral, PublicKeyToken=null",
 "type": "PMDC.Dungeon.DrinkState"
 },
 "UseMapItems": false,
@@ -9895,7 +9919,7 @@ false
 "Spawn": {
 "$type": "PMDC.LevelGen.ItemStateType, PMDC",
 "UseType": {
-"assembly": "PMDC, Version=0.8.12.0, Culture=neutral, PublicKeyToken=null",
+"assembly": "PMDC, Version=0.8.14.0, Culture=neutral, PublicKeyToken=null",
 "type": "PMDC.Dungeon.GummiState"
 },
 "UseMapItems": false,
@@ -12128,6 +12152,7 @@ false
 "moltres",
 "mewtwo",
 "mew",
+"unown",
 "entei",
 "raikou",
 "suicune",
@@ -12233,7 +12258,9 @@ false
 "roaring_moon",
 "iron_valiant",
 "koraidon",
-"miraidon"
+"miraidon",
+"walking_wake",
+"iron_leaves"
 ],
 "Rarity": {
 "Min": 2,
@@ -12321,14 +12348,8 @@ false
 ]
 },
 "Name": {
-"DefaultText": "Forsaken Desert\\n{0}F",
-"LocalTexts": {
-"fr": "Désert Oublié\\n{0}E",
-"de": "Verlassene Wüste\\nE{0}",
-"es": "Desierto Abandonado\\nP{0}",
-"it": "Deserto Abbandonato\\nP{0}",
-"zh-hans": "落寂沙漠\\n{0}F"
-}
+"DefaultText": "Forsaken Desert\n{0}F",
+"LocalTexts": {}
 },
 "Priority": {
 "str": [
@@ -12353,7 +12374,7 @@ false
 },
 "ModStates": [
 {
-"assembly": "PMDC, Version=0.8.12.0, Culture=neutral, PublicKeyToken=null",
+"assembly": "PMDC, Version=0.8.14.0, Culture=neutral, PublicKeyToken=null",
 "type": "PMDC.Dungeon.CoinModGenState"
 }
 ]
@@ -14692,13 +14713,7 @@ false
 },
 "Name": {
 "DefaultText": "Secret Room",
-"LocalTexts": {
-"fr": "Salle Secrète",
-"de": "Geheimer Raum",
-"es": "Sala Secreta",
-"it": "Stanza Segreta",
-"zh-hans": "秘密之间"
-}
+"LocalTexts": {}
 },
 "Priority": {
 "str": [

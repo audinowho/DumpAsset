@@ -735,7 +735,7 @@ function BATTLE_SCRIPT.DisguiseTalk(owner, ownerChar, context, args)
         local teamIndex = _ZONE.CurrentMap.AllyTeams:IndexOf(context.Target.MemberTeam)
       _DUNGEON:RemoveTeam(RogueEssence.Dungeon.Faction.Friend, teamIndex)
       _DUNGEON:AddTeam(RogueEssence.Dungeon.Faction.Foe, context.Target.MemberTeam)
-      local tactic = _DATA:GetAITactic("boss") -- shopkeeper attack tactic
+      local tactic = _DATA:GetAITactic("boss")
       context.Target.Tactic = RogueEssence.Data.AITactic(tactic)
       context.Target.Tactic:Initialize(context.Target)
       TASK:WaitTask(context.Target:RemoveStatusEffect("attack_response", false))

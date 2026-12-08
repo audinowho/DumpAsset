@@ -48,6 +48,7 @@ function rest_stop.Enter(map)
   
   if SV.supply_corps.Status <= 13 then
     GROUND:Hide("Tent_1")
+    GROUND:Hide("Campfire")
   end
   
   --when arriving the first time, play this cutscene

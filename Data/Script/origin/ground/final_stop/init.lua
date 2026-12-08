@@ -150,18 +150,20 @@ function final_stop.SetupNpcs()
     local questname = "OutlawMountain2"
     local quest = SV.missions.Missions[questname]
     if quest ~= nil and quest.Complete == COMMON.MISSION_COMPLETE then
-	  GROUND:Unhide("NPC_Storehouse")
+	
 	else
 	  local carry = CH('NPC_Carry')
       local deliver = CH('NPC_Deliver')
-	  GROUND:TeleportTo(carry, 224, 584, Direction.DownLeft)
-	  GROUND:TeleportTo(deliver, 248, 584, Direction.DownLeft)
+	  GROUND:TeleportTo(carry, 224, 560, Direction.DownLeft)
+	  GROUND:TeleportTo(deliver, 256, 560, Direction.DownLeft)
       local animId = RogueEssence.Content.GraphicsManager.GetAnimIndex("Pain")
       GROUND:CharSetAction(carry, RogueEssence.Ground.FrameGroundAction(carry.Position, deliver.Direction, animId, 10))
 	  GROUND:CharSetAction(deliver, RogueEssence.Ground.FrameGroundAction(deliver.Position, deliver.Direction, animId, 10))
 	end
   elseif SV.supply_corps.Status <= 19 then
-    GROUND:Unhide("NPC_Storehouse")
+    if SV.supply_corps.Status == 19 or _DATA.Save:GetDungeonUnlock("treacherous_mountain") == RogueEssence.Data.GameProgress.UnlockState.Completed then
+	  GROUND:Unhide("NPC_Storehouse")
+	end
     GROUND:Unhide("NPC_Carry")
     GROUND:Unhide("NPC_Deliver")
   elseif SV.supply_corps.Status >= 20 then
@@ -528,7 +530,7 @@ function final_stop.Supply_Start(questname)
   
   UI:SetSpeaker(deliver)
   UI:SetSpeakerEmotion("Pain")
-  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_003']))
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_003'], zone_summary:GetColoredName()))
   
   UI:SetSpeaker(carry)
   UI:SetSpeakerEmotion("Pain")
@@ -538,7 +540,7 @@ function final_stop.Supply_Start(questname)
 	{ Complete = COMMON.MISSION_INCOMPLETE, Type = COMMON.SIDEQUEST_TYPE_OUTLAW_DISGUISE,
         DestZone = "snowbound_path", DestSegment = 0, DestFloor = 12,
         FloorUnknown = true,
-        ClientSpecies = storehouse.CurrentForm,
+        ClientSpecies = carry.CurrentForm,
         TargetSpecies = RogueEssence.Dungeon.MonsterID("zoroark", 1, "normal", Gender.Male),
         DisguiseSpecies = RogueEssence.Dungeon.MonsterID("swalot", 0, "normal", Gender.Male), DisguiseTalk = "DisguiseTalk", DisguiseHit = "DisguiseHit" }
 		)
@@ -553,14 +555,55 @@ function final_stop.Supply_Complete(questname)
   GROUND:CharTurnToChar(carry,CH('PLAYER'))
   GROUND:CharTurnToChar(deliver,CH('PLAYER'))
   UI:SetSpeaker(carry)
-  --We're too late?  Then he could only be at the far side of the range... the Treacherous Mountain.
   
-  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_001'], GAME:GetTeamName()))
+  local zone_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Zone]:Get("treacherous_mountain")
+  
+  local outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_MOUNTAIN"):ToLocal() .. "[color]"
+  
+  --{0}, you're back!  What happened to Swalot?
+  UI:SetSpeaker(carry)
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_001'], GAME:GetTeamName(), storehouse:GetDisplayName()))
+  
+  --sweatdrops
+  GROUND:CharSetEmote(player, "sweating", 1)
+  SOUND:PlayBattleSE("EVT_Emote_Sweating")
+  GAME:WaitFrames(60)
+  
+  UI:SetSpeaker(carry)
+  UI:SetSpeakerEmotion("Surprised")
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_002']))
+  --It was an impostor, you say? Then we're too late, they've already taken him to their base...
+  UI:SetSpeaker(deliver)
+  UI:SetSpeakerEmotion("Worried")
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_003']))
+  --The cronies said something about giving him a talk with the boss.
+  UI:SetSpeaker(carry)
+  UI:SetSpeakerEmotion("Worried")
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_004']))
+  
+  --Judging by where they went, there's only one place they could've taken him... The sheer cliffs where the mountains meet the forest, Treacherous Mountain.
+  UI:SetSpeaker(deliver)
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_005'], zone_summary:GetColoredName()))
+  
+  --turn to each other, then you
+  local old_dir_1 = carry.Direction
+  local old_dir_2 = deliver.Direction
+  local coro1 = TASK:BranchCoroutine(function() GROUND:CharAnimateTurnTo(carry, Direction.Left, 4) GAME:WaitFrames(60) GROUND:CharAnimateTurnTo(carry, old_dir_1, 4) end)
+  local coro2 = TASK:BranchCoroutine(function() GROUND:CharAnimateTurnTo(deliver, Direction.Right, 4) GAME:WaitFrames(60) GROUND:CharAnimateTurnTo(deliver, old_dir_2, 4) end)
+  
+  -- wait to join coroutines before giving control back to the player
+  TASK:JoinCoroutines({coro1, coro2})
+  
+  --{0}, we're counting on you to rescue {0} from there.
+  UI:SetSpeaker(deliver)
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_006'], GAME:GetTeamName(), storehouse:GetDisplayName(), outlaw_team_name))
   
   COMMON.UnlockWithFanfare("treacherous_mountain", false)
   
-  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_002'], GAME:GetTeamName()))
+  --I was hoping we could fight them ourselves, but we're still recovering.[br]All we can do is help you with our supplies.
   
+  UI:SetSpeaker(carry)
+  UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_007']))
   
   --give reward
   local receive_item = RogueEssence.Dungeon.InvItem("boost_hp_up")
@@ -651,7 +694,7 @@ function final_stop.NPC_Carry_Action(chara, activator)
       final_stop.Supply_Complete(questname)
     end
   elseif SV.supply_corps.Status == 17 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Carry_Line_004']))
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_007']))
   elseif SV.supply_corps.Status == 18 then
     local unlock = _DATA.Save:GetDungeonUnlock("treacherous_mountain") -- make this the dungeon unlock state
     if unlock == RogueEssence.Data.GameProgress.UnlockState.Discovered then
@@ -684,12 +727,15 @@ function final_stop.NPC_Deliver_Action(chara, activator)
       final_stop.Supply_Start(questname)
     elseif quest.Complete == COMMON.MISSION_INCOMPLETE then
 	  UI:SetSpeakerEmotion("Pain")
-      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_003']))
+	  local zone_summary = _DATA.DataIndices[RogueEssence.Data.DataManager.DataType.Zone]:Get("snowbound_path")
+      UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Help_003'], zone_summary:GetColoredName()))
     else
       final_stop.Supply_Complete(questname)
     end
   elseif SV.supply_corps.Status == 17 then
-    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Deliver_Line_004']))
+      local storehouse = CH('NPC_Storehouse')  
+	  local outlaw_team_name = "[color=#FFA5FF]" .. RogueEssence.StringKey("TEAM_MOUNTAIN"):ToLocal() .. "[color]"
+    UI:WaitShowDialogue(STRINGS:Format(STRINGS.MapStrings['Storehouse_Complete_006'], GAME:GetTeamName(), storehouse:GetDisplayName(), outlaw_team_name))
   elseif SV.supply_corps.Status == 18 then
     local unlock = _DATA.Save:GetDungeonUnlock("treacherous_mountain") -- make this the dungeon unlock state
     if unlock == RogueEssence.Data.GameProgress.UnlockState.Discovered then

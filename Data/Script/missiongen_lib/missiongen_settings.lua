@@ -301,9 +301,9 @@ local settings = {
     ---@type number
     hidden_floor_chance = 0.15,
     --- A list of all types of rewards to be offered to players.
-    --- Format: {id = string, weight = integer, min_rank = string}
+    --- Format: {id = string, weight = integer, min_rank = string, job_type = string, req_flag = string|string[]}
     --- * id: one of the supported reward types. You can use duplicate values to alter odds depending on job rank, type or flag.
-    --- Supported reward types are: item, money, item_item, money_item, client, exclusive, element
+    --- Supported reward types are: item, money, item_item, item_item_unk, money_item, money_item_unk, client, exclusive, element
     --- * weight: Chance of appearing. Set to 0 or delete altogether to stop a type of reward from being offered.
     --- * min_rank: optional. If set, this type of reward will only be offered if the job is this rank or higher.
     --- * job_type: optional. If set, this type of reward will only be offered if the job is of this type.
